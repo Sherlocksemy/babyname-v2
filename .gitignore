@@ -1,0 +1,42 @@
+﻿# === Regeneratable build output ===
+quick-app/data/names.json
+
+# === Large database files ===
+00_raw_repos/04_name_bigdata/cbdb_sqlite-master/*.sqlite3
+00_raw_repos/04_name_bigdata/cbdb_sqlite-master/*.zip
+**/latest.zip
+
+# === Large reference PDF ===
+**/通用规范汉字表.pdf
+
+# === Raw repo data - redownload from original GitHub repos ===
+00_raw_repos/01_char_base/chinese-xinhua-master/data/*.json
+00_raw_repos/01_char_base/chinese-xinhua-master/data/*.csv
+00_raw_repos/01_char_base/cnchar-master/
+00_raw_repos/01_char_base/makemeahanzi-master/
+00_raw_repos/02_pronunciation/dieghv-master/
+00_raw_repos/02_pronunciation/pinyin-data-master/
+00_raw_repos/02_pronunciation/python-pinyin-master/
+00_raw_repos/03_culture/chinese-poetry-master/
+00_raw_repos/04_name_bigdata/Chinese-Names-Corpus-master/
+00_raw_repos/05_numerology/bazi-master/
+00_raw_repos/05_numerology/excavator-master/
+00_raw_repos/05_numerology/fate-main/
+00_raw_repos/05_numerology/pyLunarCalendar-master/
+00_raw_repos/06_auxiliary/Chinese-Word-Vectors-master/
+00_raw_repos/06_auxiliary/chronos-master/
+00_raw_repos/06_auxiliary/hanzi-writer-master/
+00_raw_repos/06_auxiliary/unicode_unihan/
+00_raw_repos/07_github_supplement/
+
+# === Data raw_backup (duplicates 00_raw_repos) ===
+data/raw_backup/
+
+# === Internal / temporary ===
+.superpowers/
+_tmp_*.py
+_tmp_*.mjs
+
+# === OS ===
+Thumbs.db
+.DS_Store

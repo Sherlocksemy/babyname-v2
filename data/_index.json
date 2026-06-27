@@ -1,0 +1,202 @@
+[
+  {
+    "file": "characters.json",
+    "size": 23231277,
+    "size_hr": "22.2 MB"
+  },
+  {
+    "file": "fate.db",
+    "size": 9629696,
+    "size_hr": "9.2 MB"
+  },
+  {
+    "file": "stats.json",
+    "size": 231,
+    "size_hr": "0.2 KB"
+  },
+  {
+    "file": "wuxing.json",
+    "size": 83,
+    "size_hr": "0.1 KB"
+  },
+  {
+    "file": "aux\\cnchar_info.json",
+    "size": 174494,
+    "size_hr": "170.4 KB"
+  },
+  {
+    "file": "aux\\cnchar_strokes.json",
+    "size": 21231,
+    "size_hr": "20.7 KB"
+  },
+  {
+    "file": "aux\\five-element.json",
+    "size": 96,
+    "size_hr": "0.1 KB"
+  },
+  {
+    "file": "aux\\name.json",
+    "size": 1125,
+    "size_hr": "1.1 KB"
+  },
+  {
+    "file": "aux\\surname.json",
+    "size": 5382,
+    "size_hr": "5.3 KB"
+  },
+  {
+    "file": "dict\\makemeahanzi.json",
+    "size": 2570140,
+    "size_hr": "2.5 MB"
+  },
+  {
+    "file": "dict\\xinhua_word.json",
+    "size": 27354320,
+    "size_hr": "26.1 MB"
+  },
+  {
+    "file": "name_corpus\\Ancient_Names_Corpus（25W）.txt",
+    "size": 2627347,
+    "size_hr": "2.5 MB"
+  },
+  {
+    "file": "name_corpus\\Chinese_Names_Corpus_Gender（120W）.txt",
+    "size": 16912698,
+    "size_hr": "16.1 MB"
+  },
+  {
+    "file": "name_corpus\\Chinese_Names_Corpus（120W）.txt",
+    "size": 12053225,
+    "size_hr": "11.5 MB"
+  },
+  {
+    "file": "name_stats\\familyname.csv",
+    "size": 50070,
+    "size_hr": "48.9 KB"
+  },
+  {
+    "file": "name_stats\\givenname.csv",
+    "size": 372373,
+    "size_hr": "363.6 KB"
+  },
+  {
+    "file": "name_stats\\top1000name.prov.csv",
+    "size": 183018,
+    "size_hr": "178.7 KB"
+  },
+  {
+    "file": "name_stats\\top100name.year.csv",
+    "size": 22818,
+    "size_hr": "22.3 KB"
+  },
+  {
+    "file": "name_stats\\top50char.year.csv",
+    "size": 11180,
+    "size_hr": "10.9 KB"
+  },
+  {
+    "file": "numerology\\ChineseCharacters.json",
+    "size": 30776,
+    "size_hr": "30.1 KB"
+  },
+  {
+    "file": "numerology\\EightyOne.json",
+    "size": 19598,
+    "size_hr": "19.1 KB"
+  },
+  {
+    "file": "numerology\\ganzhi_tables.json",
+    "size": 2154,
+    "size_hr": "2.1 KB"
+  },
+  {
+    "file": "numerology\\Sancai.json",
+    "size": 40089,
+    "size_hr": "39.1 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\10_rooster.json",
+    "size": 7974,
+    "size_hr": "7.8 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\11_dog.json",
+    "size": 9380,
+    "size_hr": "9.2 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\12_pig.json",
+    "size": 8931,
+    "size_hr": "8.7 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\1_rat.json",
+    "size": 9168,
+    "size_hr": "9.0 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\2_ox.json",
+    "size": 10734,
+    "size_hr": "10.5 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\3_tiger.json",
+    "size": 9463,
+    "size_hr": "9.2 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\4_rabbit.json",
+    "size": 9994,
+    "size_hr": "9.8 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\5_dragon.json",
+    "size": 10523,
+    "size_hr": "10.3 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\6_snake.json",
+    "size": 11329,
+    "size_hr": "11.1 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\7_horse.json",
+    "size": 9798,
+    "size_hr": "9.6 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\8_goat.json",
+    "size": 10859,
+    "size_hr": "10.6 KB"
+  },
+  {
+    "file": "numerology\\zodiac\\9_monkey.json",
+    "size": 8763,
+    "size_hr": "8.6 KB"
+  },
+  {
+    "file": "pinyin\\cnchar_spell.json",
+    "size": 38015,
+    "size_hr": "37.1 KB"
+  },
+  {
+    "file": "pinyin\\kMandarin.txt",
+    "size": 925579,
+    "size_hr": "903.9 KB"
+  },
+  {
+    "file": "pinyin\\kMandarin_8105.txt",
+    "size": 168058,
+    "size_hr": "164.1 KB"
+  },
+  {
+    "file": "pinyin\\pinyin.txt",
+    "size": 985318,
+    "size_hr": "962.2 KB"
+  },
+  {
+    "file": "pinyin\\pypinyin_dict.json",
+    "size": 788780,
+    "size_hr": "770.3 KB"
+  }
+]

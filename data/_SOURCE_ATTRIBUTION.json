@@ -1,0 +1,13 @@
+{
+  "fate.db, characters.json": "fate-main (resources/fate.db) - 30060汉字含拼音/五行/笔画/释义",
+  "name_stats/givenname.csv": "ChineseNames-main - 2614字含性别倾向/频次/好感度评分",
+  "name_stats/familyname.csv": "ChineseNames-main - 1806姓氏频率数据",
+  "name_corpus/Gender(120W).txt": "Chinese-Names-Corpus - 114万带性别全名",
+  "dict/xinhua_word.json": "chinese-xinhua-master - 16142字新华字典数据",
+  "dict/makemeahanzi.json": "makemeahanzi-master - 9574字拼音/部首/字源",
+  "dict/shuowen_index.json": "shuowenjiezi - 9833字说文解字",
+  "pinyin/*": "pinyin-data-master + pypinyin - 44000+字拼音",
+  "culture/*.json": "chinese-poetry-master - 唐诗/宋词/诗经/论语等经典",
+  "cnchar/*": "cnchar-master - 6917字五行/繁体/部首/笔画/拼音",
+  "numerology/*.json": "johnwu1114 + bazi-master + pyLunarCalendar"
+}

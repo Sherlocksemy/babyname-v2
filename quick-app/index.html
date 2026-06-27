@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>取名台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="control-panel" aria-label="取名条件">
+        <div class="brand">
+          <span class="seal">名</span>
+          <div>
+            <h1>取名台</h1>
+            <p>本地数据驱动的新生儿取名工具</p>
+          </div>
+        </div>
+
+        <form id="nameForm" class="form">
+          <label>
+            姓氏
+            <input id="surname" maxlength="2" value="陈" autocomplete="off" />
+          </label>
+
+          <label>
+            性别倾向
+            <select id="gender">
+              <option value="neutral">中性</option>
+              <option value="female">偏女名</option>
+              <option value="male">偏男名</option>
+            </select>
+          </label>
+
+          <label>
+            风格
+            <select id="style">
+              <option value="balanced">稳妥清爽</option>
+              <option value="gentle">温润柔和</option>
+              <option value="bright">明朗有力</option>
+              <option value="rare">少见但不生僻</option>
+            </select>
+          </label>
+
+          <label>
+            出处偏好
+            <select id="source">
+              <option value="any">诗词或成语</option>
+              <option value="poetry">偏诗词典籍</option>
+              <option value="idiom">偏成语</option>
+            </select>
+          </label>
+
+          <div class="field-pair">
+            <label>
+              出生日期
+              <input id="birthDate" type="date" value="2024-05-02" />
+            </label>
+            <label>
+              出生时间
+              <input id="birthTime" type="time" value="09:30" />
+            </label>
+          </div>
+
+          <label>
+            出生地
+            <input id="birthPlace" list="cityList" value="北京" autocomplete="off" />
+            <datalist id="cityList">
+              <option value="北京"></option>
+              <option value="上海"></option>
+              <option value="广州"></option>
+              <option value="深圳"></option>
+              <option value="成都"></option>
+              <option value="重庆"></option>
+              <option value="西安"></option>
+              <option value="武汉"></option>
+              <option value="南京"></option>
+              <option value="杭州"></option>
+            </datalist>
+          </label>
+
+          <label>
+            数量
+            <input id="count" type="number" min="10" max="80" value="30" />
+          </label>
+
+          <button type="submit">生成候选名</button>
+        </form>
+
+        <div class="source-box">
+          <strong>当前数据源</strong>
+          <span>ChineseNames 姓名统计</span>
+          <span>120W 人名性别语料</span>
+          <span>诗经 / 楚辞 / 论语 / 全唐诗 / 宋词 / 元曲</span>
+          <span>5W 成语语料</span>
+          <span>chronos / fate / 五格数理参考</span>
+        </div>
+      </section>
+
+      <section class="results-panel">
+        <div class="toolbar">
+          <div>
+            <p class="eyebrow">候选结果</p>
+            <h2 id="summary">输入条件后生成名字</h2>
+          </div>
+          <button id="shuffle" type="button">换一批</button>
+        </div>
+
+        <div id="birthChart" class="birth-chart"></div>
+        <div id="results" class="results"></div>
+      </section>
+    </main>
+
+    <div id="detailLayer" class="detail-layer" hidden></div>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
