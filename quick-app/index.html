@@ -1,118 +1,459 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>取名台</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <main class="shell">
-      <section class="control-panel" aria-label="取名条件">
-        <div class="brand">
-          <span class="seal">名</span>
-          <div>
-            <h1>取名台</h1>
-            <p>本地数据驱动的新生儿取名工具</p>
-          </div>
-        </div>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>取名台 · 一字见心</title>
+<script type="importmap">
+{ "imports": { "./name-engine.js": "./name-engine.js", "./citation.js": "./citation.js", "./traditional.js": "./traditional.js" } }
+</script>
+<style>
+:root {
+  --ink: #1e1b16; --ink-light: #5a5248;
+  --paper: #f6f1e9; --paper-light: #fcf9f4;
+  --accent: #c23a2b; --accent-glow: rgba(194,58,43,0.08);
+  --gold: #a57c4b; --line: #d9d0c2; --muted: #8a7f72; --water: #4a7c6f;
+  --radius: 4px; --shadow: 0 2px 24px rgba(30,27,22,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; }
+body {
+  min-height: 100vh; color: var(--ink); background: var(--paper);
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Iowan Old Style", serif;
+  line-height: 1.6;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background-image:
+    repeating-linear-gradient(0deg, transparent,transparent 2px, rgba(30,27,22,0.012) 2px, rgba(30,27,22,0.012) 4px),
+    repeating-linear-gradient(90deg, transparent,transparent 2px, rgba(30,27,22,0.008) 2px, rgba(30,27,22,0.008) 4px);
+  background-size: 100% 4px, 4px 100%; pointer-events: none;
+}
+.app { max-width: 960px; margin: 0 auto; padding: 48px 32px 80px; }
+.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 56px; }
+.seal {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 2px solid var(--accent); border-radius: 4px;
+  color: var(--accent); font-size: 22px; font-weight: 700;
+}
+.brand-text h1 { font-size: 26px; font-weight: 600; letter-spacing: 0.06em; line-height: 1.2; }
+.brand-text p { font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+.step { display: none; }
+.step.active { display: block; }
+.step-header { font-size: 13px; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 12px; }
+.surname-input-wrap { position: relative; display: inline-block; }
+.surname-input-wrap input {
+  border: 0; border-bottom: 2px solid var(--line); background: transparent;
+  font: inherit; font-size: 36px; width: 90px; text-align: center;
+  color: var(--ink); outline: none; padding: 4px 0;
+  transition: border-color 0.3s; letter-spacing: 0.1em;
+}
+.surname-input-wrap input:focus { border-color: var(--accent); }
+.surname-input-wrap .cursor-hint {
+  position: absolute; right: -8px; top: 50%; transform: translateY(-50%);
+  width: 2px; height: 28px; background: var(--accent); opacity: 0.7;
+  animation: blink 1s step-end infinite; pointer-events: none;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.gender-tabs {
+  display: flex; gap: 2px; background: var(--line);
+  border-radius: var(--radius); overflow: hidden; width: fit-content;
+}
+.gender-tab {
+  padding: 10px 28px; font: inherit; font-size: 14px; border: 0;
+  background: var(--paper-light); color: var(--ink-light);
+  cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em;
+}
+.gender-tab:not(.active):hover { background: #f0ebe0; }
+.gender-tab.active { background: var(--ink); color: var(--paper-light); }
+.date-input {
+  font: inherit; font-size: 18px; border: 0;
+  border-bottom: 2px solid var(--line); background: transparent;
+  color: var(--ink); outline: none; padding: 6px 0; width: 100%;
+  transition: border-color 0.3s; color-scheme: light;
+}
+.date-input:focus { border-color: var(--accent); }
+.style-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 32px; }
+.style-card {
+  padding: 20px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--paper-light); cursor: pointer;
+  transition: all 0.25s; text-align: left; font: inherit;
+}
+.style-card:hover { border-color: var(--gold); background: #f8f3ea; }
+.style-card.active { border-color: var(--accent); background: var(--accent-glow); }
+.style-card .style-icon { font-size: 24px; margin-bottom: 6px; }
+.style-card .style-name { font-size: 16px; font-weight: 600; }
+.style-card .style-desc { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+.advanced-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: 13px; color: var(--muted);
+  border: 0; background: transparent; cursor: pointer; padding: 8px 0;
+  letter-spacing: 0.04em; transition: color 0.2s;
+}
+.advanced-toggle:hover { color: var(--ink); }
+.advanced-toggle .arrow { transition: transform 0.3s; display: inline-block; }
+.advanced-toggle.open .arrow { transform: rotate(180deg); }
+.collapse-wrap { overflow: hidden; max-height: 0; transition: max-height 0.4s ease; }
+.collapse-wrap.open { max-height: 400px; }
+.advanced-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px 0; }
+.advanced-grid label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-light); }
+.advanced-grid input, .advanced-grid select {
+  font: inherit; border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; padding: 6px 0; color: var(--ink);
+  outline: none; font-size: 14px;
+}
+.advanced-grid input:focus, .advanced-grid select:focus { border-color: var(--accent); }
+.advanced-grid select {
+  cursor: pointer; appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a7f72'/%3E%3C/svg%3E") no-repeat right 4px center;
+  padding-right: 20px;
+}
+.btn-generate {
+  font: inherit; font-size: 16px; padding: 12px 36px; border: 0;
+  background: var(--accent); color: var(--paper-light);
+  border-radius: var(--radius); cursor: pointer; letter-spacing: 0.12em;
+  transition: background 0.25s;
+}
+.btn-generate:hover { background: #a53022; }
+.btn-generate:active { transform: scale(0.98); }
+.generate-wrap { margin-top: 32px; text-align: center; }
+.results-section { display: none; margin-top: 48px; }
+.results-section.active { display: block; animation: fadeUp 0.4s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.results-header {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--line);
+}
+.results-header h2 { font-size: 20px; font-weight: 600; letter-spacing: 0.04em; }
+.results-header .count { color: var(--muted); font-size: 14px; font-weight: 400; }
+.results-actions { display: flex; gap: 8px; }
+.btn-shuffle {
+  font: inherit; font-size: 13px; padding: 8px 20px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--paper-light); color: var(--ink);
+  cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em;
+}
+.btn-shuffle:hover { border-color: var(--gold); }
+.birth-snippet {
+  display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 24px;
+  background: var(--line); border-radius: var(--radius); overflow: hidden;
+}
+.birth-snippet > div {
+  flex: 1; min-width: 100px; padding: 10px 14px;
+  background: var(--paper-light); font-size: 13px; color: var(--ink-light);
+}
+.birth-snippet strong { color: var(--ink); font-weight: 600; }
+.names-list { display: grid; gap: 1px; background: var(--line); border-radius: var(--radius); overflow: hidden; }
+.name-card {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center;
+  padding: 16px 20px; background: var(--paper-light); cursor: pointer;
+  transition: background 0.15s; text-align: left; border: 0; font: inherit; width: 100%;
+}
+.name-card:hover { background: #f3ede2; }
+.name-card .name-chars { font-size: 28px; letter-spacing: 0.08em; font-weight: 600; line-height: 1; }
+.name-card .name-pinyin { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.name-card .name-meaning {
+  font-size: 14px; color: var(--ink-light); line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.name-card .name-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.name-card .tag {
+  font-size: 11px; padding: 3px 8px; border: 1px solid var(--line);
+  border-radius: 999px; color: var(--water); background: rgba(74,124,111,0.06); white-space: nowrap;
+}
+.name-card .btn-fav {
+  border: 0; background: transparent; font-size: 20px; cursor: pointer;
+  padding: 4px; line-height: 1; opacity: 0.3; transition: opacity 0.2s;
+}
+.name-card:hover .btn-fav { opacity: 0.6; }
+.name-card .btn-fav.faved { opacity: 1; }
+.detail-overlay { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.detail-overlay.open { pointer-events: auto; }
+.detail-backdrop { position: absolute; inset: 0; background: rgba(30,27,22,0.3); opacity: 0; transition: opacity 0.35s; }
+.detail-overlay.open .detail-backdrop { opacity: 1; }
+.detail-panel {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: min(520px, 90vw); background: var(--paper-light); overflow-y: auto;
+  transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+  box-shadow: -8px 0 40px rgba(30,27,22,0.12); padding: 32px;
+}
+.detail-overlay.open .detail-panel { transform: translateX(0); }
+.detail-close { float: right; border: 0; background: transparent; font-size: 22px; cursor: pointer; color: var(--muted); padding: 4px; line-height: 1; }
+.detail-name { font-size: 42px; font-weight: 600; letter-spacing: 0.08em; margin-bottom: 4px; }
+.detail-pinyin { color: var(--muted); font-size: 16px; margin-bottom: 20px; }
+.detail-section { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.detail-section:last-child { border-bottom: 0; }
+.detail-section h3 { font-size: 13px; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 8px; font-weight: 600; }
+.detail-section p, .detail-section blockquote { font-size: 14px; line-height: 1.8; color: var(--ink-light); }
+.detail-section blockquote { border-left: 2px solid var(--accent); padding-left: 12px; margin-top: 6px; color: var(--ink); }
+.detail-section .char-row { display: flex; gap: 16px; margin-top: 8px; }
+.detail-section .char-cell {
+  flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius);
+  text-align: center; background: var(--paper);
+}
+.char-cell .char-big { font-size: 28px; font-weight: 600; }
+.char-cell .char-stat { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.detail-fav {
+  margin-top: 20px; padding: 10px 24px; font: inherit; font-size: 14px;
+  border: 1px solid var(--accent); border-radius: var(--radius);
+  background: transparent; color: var(--accent); cursor: pointer; transition: all 0.2s;
+}
+.detail-fav:hover { background: var(--accent-glow); }
+.detail-fav.faved { background: var(--accent); color: var(--paper-light); }
+@media (max-width: 700px) {
+  .app { padding: 24px 16px 48px; }
+  .style-grid, .advanced-grid { grid-template-columns: 1fr; }
+  .brand { margin-bottom: 36px; }
+  .name-card { grid-template-columns: 1fr; gap: 8px; }
+  .detail-panel { width: 100vw; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<div class="brand">
+  <div class="seal">名</div>
+  <div class="brand-text">
+    <h1>取名台</h1>
+    <p>一字见心 · 为新生取名</p>
+  </div>
+</div>
 
-        <form id="nameForm" class="form">
-          <label>
-            姓氏
-            <input id="surname" maxlength="2" value="陈" autocomplete="off" />
-          </label>
+<!-- Step 1 -->
+<div class="step active" id="step1">
+<div class="step-header" style="margin-bottom:16px;">基础信息</div>
+<div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;margin-bottom:20px;align-items:end">
+  <div>
+    <label style="display:grid;gap:4px;font-size:13px;color:var(--ink-light)">姓氏</label>
+    <div class="surname-input-wrap">
+      <input id="surnameInput" type="text" maxlength="2" value="陈" autocomplete="off" />
+      <span class="cursor-hint"></span>
+    </div>
+  </div>
+  <div>
+    <label style="display:grid;gap:4px;font-size:13px;color:var(--ink-light)">出生日期</label>
+    <input id="birthDate" type="date" value="2024-05-02" class="date-input" />
+  </div>
+  <div>
+    <label style="display:grid;gap:4px;font-size:13px;color:var(--ink-light)">性别倾向</label>
+    <div class="gender-tabs" id="genderTabs" style="margin-top:0">
+      <button class="gender-tab" data-value="male">偏男</button>
+      <button class="gender-tab active" data-value="neutral">中性</button>
+      <button class="gender-tab" data-value="female">偏女</button>
+    </div>
+  </div>
+</div>
+<div style="text-align:right">
+  <button class="btn-generate" id="btnStep1Next">继续 →</button>
+</div>
+</div>
 
-          <label>
-            性别倾向
-            <select id="gender">
-              <option value="neutral">中性</option>
-              <option value="female">偏女名</option>
-              <option value="male">偏男名</option>
-            </select>
-          </label>
+<!-- Step 2 -->
+<div class="step" id="step2">
+<div class="step-header">选择风格</div>
+<div class="style-grid" id="styleGrid">
+  <button class="style-card active" data-style="balanced">
+    <div class="style-icon">&#x2696;&#xFE0F;</div>
+    <div class="style-name">稳妥清爽</div>
+    <div class="style-desc">平和自然，不过不失</div>
+  </button>
+  <button class="style-card" data-style="gentle">
+    <div class="style-icon">&#x1F33F;</div>
+    <div class="style-name">温润柔和</div>
+    <div class="style-desc">柔软舒展，如春风草木</div>
+  </button>
+  <button class="style-card" data-style="bright">
+    <div class="style-icon">&#x2600;&#xFE0F;</div>
+    <div class="style-name">明朗有力</div>
+    <div class="style-desc">开阔清健，积极向上</div>
+  </button>
+  <button class="style-card" data-style="rare">
+    <div class="style-icon">&#x1F4D6;</div>
+    <div class="style-name">少见但不生僻</div>
+    <div class="style-desc">有辨识度，不落俗套</div>
+  </button>
+</div>
 
-          <label>
-            风格
-            <select id="style">
-              <option value="balanced">稳妥清爽</option>
-              <option value="gentle">温润柔和</option>
-              <option value="bright">明朗有力</option>
-              <option value="rare">少见但不生僻</option>
-            </select>
-          </label>
+<button class="advanced-toggle" id="advancedToggle">
+  <span class="arrow">&#x25B8;</span> 出生时间、地点与偏好
+</button>
+<div class="collapse-wrap" id="advancedWrap">
+<div class="advanced-grid">
+  <label>出生时间<input id="birthTime" type="time" value="09:30" /></label>
+  <label>出生地<input id="birthPlace" list="cityList" value="北京" />
+    <datalist id="cityList">
+      <option value="北京"></option><option value="上海"></option><option value="广州"></option>
+      <option value="深圳"></option><option value="成都"></option><option value="重庆"></option>
+      <option value="西安"></option><option value="武汉"></option><option value="南京"></option>
+      <option value="杭州"></option>
+    </datalist>
+  </label>
+  <label>出处偏好
+    <select id="sourcePref">
+      <option value="any">诗词或成语</option>
+      <option value="poetry">偏诗词典籍</option>
+      <option value="idiom">偏成语</option>
+    </select>
+  </label>
+  <label>生成数量<input id="countInput" type="number" min="10" max="80" value="30" /></label>
+</div>
+</div>
 
-          <label>
-            出处偏好
-            <select id="source">
-              <option value="any">诗词或成语</option>
-              <option value="poetry">偏诗词典籍</option>
-              <option value="idiom">偏成语</option>
-            </select>
-          </label>
+<div class="generate-wrap">
+  <button class="btn-generate" id="btnGenerate">生成候选名</button>
+</div>
+</div>
 
-          <div class="field-pair">
-            <label>
-              出生日期
-              <input id="birthDate" type="date" value="2024-05-02" />
-            </label>
-            <label>
-              出生时间
-              <input id="birthTime" type="time" value="09:30" />
-            </label>
-          </div>
+<!-- Results -->
+<div class="results-section" id="resultsSection">
+<div class="results-header">
+  <div><h2>候选名 <span class="count" id="resultCount"></span></h2></div>
+  <div class="results-actions"><button class="btn-shuffle" id="btnShuffle">换一批</button></div>
+</div>
+<div class="birth-snippet" id="birthSnippet"></div>
+<div class="names-list" id="namesList"></div>
+</div>
+</div>
 
-          <label>
-            出生地
-            <input id="birthPlace" list="cityList" value="北京" autocomplete="off" />
-            <datalist id="cityList">
-              <option value="北京"></option>
-              <option value="上海"></option>
-              <option value="广州"></option>
-              <option value="深圳"></option>
-              <option value="成都"></option>
-              <option value="重庆"></option>
-              <option value="西安"></option>
-              <option value="武汉"></option>
-              <option value="南京"></option>
-              <option value="杭州"></option>
-            </datalist>
-          </label>
+<!-- Detail Panel -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-backdrop" data-close></div>
+  <div class="detail-panel" id="detailPanel"></div>
+</div>
 
-          <label>
-            数量
-            <input id="count" type="number" min="10" max="80" value="30" />
-          </label>
+<script type="module">
+import { generateNames } from "./name-engine.js";
+import { calculateBazi } from "./traditional.js";
 
-          <button type="submit">生成候选名</button>
-        </form>
+const dataset = await fetch("./data/names.json").then(r=>r.json());
+let lastItems=[], lastOptions=null;
+let favorites=JSON.parse(localStorage.getItem("babyname_favs")||"[]");
+let excludedChars=JSON.parse(localStorage.getItem("babyname_excluded")||"[]");
+const $=id=>document.getElementById(id);
+const step1=$("step1"), step2=$("step2"), rs=$("resultsSection");
+const nl=$("namesList"), bs=$("birthSnippet"), rc=$("resultCount");
+const dl=$("detailOverlay"), dp=$("detailPanel");
 
-        <div class="source-box">
-          <strong>当前数据源</strong>
-          <span>ChineseNames 姓名统计</span>
-          <span>120W 人名性别语料</span>
-          <span>诗经 / 楚辞 / 论语 / 全唐诗 / 宋词 / 元曲</span>
-          <span>5W 成语语料</span>
-          <span>chronos / fate / 五格数理参考</span>
-        </div>
-      </section>
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
 
-      <section class="results-panel">
-        <div class="toolbar">
-          <div>
-            <p class="eyebrow">候选结果</p>
-            <h2 id="summary">输入条件后生成名字</h2>
-          </div>
-          <button id="shuffle" type="button">换一批</button>
-        </div>
+function ml(v,t){
+  if(t==="popularity"){if(v>6000)return"常见";if(v>800)return"适中";return"少见"}
+  if(v>=4.2)return"高";if(v>=3.5)return"中高";return"中"
+}
 
-        <div id="birthChart" class="birth-chart"></div>
-        <div id="results" class="results"></div>
-      </section>
-    </main>
+$("btnStep1Next").addEventListener("click",()=>{
+  if(!$("birthDate").value){$("birthDate").focus();return}
+  step1.classList.remove("active");step2.classList.add("active");scrollTo({top:0,behavior:"smooth"})
+});
 
-    <div id="detailLayer" class="detail-layer" hidden></div>
+$("genderTabs").addEventListener("click",e=>{
+  const b=e.target.closest(".gender-tab");if(!b)return
+  $("genderTabs").querySelectorAll(".gender-tab").forEach(t=>t.classList.remove("active"));b.classList.add("active")
+});
 
-    <script src="./app.js" type="module"></script>
-  </body>
+$("styleGrid").addEventListener("click",e=>{
+  const c=e.target.closest(".style-card");if(!c)return
+  $("styleGrid").querySelectorAll(".style-card").forEach(c=>c.classList.remove("active"));c.classList.add("active")
+});
+
+$("advancedToggle").addEventListener("click",()=>{
+  $("advancedToggle").classList.toggle("open");$("advancedWrap").classList.toggle("open")
+});
+
+function readOptions(){
+  const g=$("genderTabs").querySelector(".active")?.dataset?.value||"neutral";
+  const s=$("styleGrid").querySelector(".active")?.dataset?.style||"balanced";
+  return{surname:$("surnameInput").value.trim()||"陈",gender:g,style:s,source:$("sourcePref").value,
+    count:Math.max(10,Math.min(80,Number($("countInput").value)||30)),
+    birthDate:$("birthDate").value,birthTime:$("birthTime").value,birthPlace:$("birthPlace").value.trim()}
+}
+
+function renderBS(o){
+  const c=calculateBazi(o);if(!c){bs.innerHTML="";return}
+  const cols=[["姓氏",o.surname],["公历",o.birthDate+" "+o.birthTime],
+    ["农历",c.lunar.label],["四柱",Object.values(c.pillars).join(" ")],
+    ["五行",Object.entries(c.elements).map(([k,v])=>k+v).join(" ")]];
+  bs.innerHTML=cols.map(([k,v])=>'<div><span style="color:var(--muted);font-size:12px">'+esc(k)+'</span><br><strong style="font-size:14px">'+esc(v)+'</strong></div>').join("")
+}
+
+function renderNames(items,o){
+  rc.textContent=o.surname+"姓 · "+items.length+"个";renderBS(o);
+  nl.innerHTML=items.map((item,i)=>{
+    const k=item.full,fav=favorites.includes(k);
+    const st=item.citation?(item.citation.type==="historical"?"历史出处":item.citation.type==="poetry"?"诗词出处":item.citation.type==="idiom"?"成语出处":null):null;
+    return '<button class="name-card" data-index="'+i+'">'
+      +'<div><div class="name-chars">'+esc(item.full)+'</div><div class="name-pinyin">'+esc(item.pinyin)+'</div></div>'
+      +'<div class="name-meaning">'+esc(item.explanation)+'</div>'
+      +'<div style="display:flex;align-items:center;gap:8px">'
+        +'<div class="name-tags">'
+          +(item.known?'<span class="tag">语料出现</span>':"")
+          +(st?'<span class="tag">'+st+'</span>':"")
+          +'<span class="tag">'+ml(item.popularity,"popularity")+'</span>'
+        +'</div>'
+        +'<button class="btn-fav'+(fav?" faved":"")+'" data-fav="'+esc(k)+'">'+(fav?"★":"☆")+'</button>'
+      +'</div></button>'
+  }).join("")
+}
+
+function runGenerate(){
+  lastOptions=readOptions();
+  let items=generateNames(dataset,{...lastOptions,seed:Math.random()});
+  if(excludedChars.length)items=items.filter(i=>![...i.given].some(c=>excludedChars.includes(c)));
+  lastItems=items;rs.classList.add("active");renderNames(items,lastOptions);
+  scrollTo({top:rs.offsetTop-20,behavior:"smooth"})
+}
+
+function toggleFav(k){
+  const i=favorites.indexOf(k);if(i>=0)favorites.splice(i,1);else favorites.push(k);
+  localStorage.setItem("babyname_favs",JSON.stringify(favorites));
+  if(lastItems.length)renderNames(lastItems,lastOptions)
+}
+
+function showDetail(idx){
+  const item=lastItems[idx];if(!item)return;
+  const o=lastOptions||readOptions(),c=calculateBazi(o),k=item.full,fav=favorites.includes(k);
+  const ch=(item.chars||[]).map(c=>{
+    const ex=excludedChars.includes(c.char);
+    return '<div class="char-cell"><div class="char-big">'+esc(c.char)+'</div>'
+      +'<div class="char-stat">'+esc(c.pinyin)+' · '+(c.strokes||"?")+'画</div>'
+      +'<div class="char-stat">'+ml(c.valence)+' · 常见'+ml(c.ppm,"popularity")+'</div>'
+      +(c.historicalFreq?'<div class="char-stat">史用'+c.historicalFreq+'次</div>':"")
+      +(ex?'<div style="color:var(--accent);font-size:12px;margin-top:4px">已排除</div>':"")
+    +'</div>'
+  }).join("");
+  dp.innerHTML='<button class="detail-close" data-close>✕</button>'
+    +'<div class="detail-name">'+esc(item.full)+'</div><div class="detail-pinyin">'+esc(item.pinyin)+'</div>'
+    +'<div class="detail-section"><h3>姓名含义</h3><p>'+esc(item.explanation)+'</p></div>'
+    +(item.citation?'<div class="detail-section"><h3>出处</h3><p>'+esc(item.citation.source)+'</p><blockquote>'+esc(item.citation.text)+'</blockquote></div>':'<div class="detail-section"><h3>出处</h3><p>未找到连续双字出处</p></div>')
+    +(ch?'<div class="detail-section"><h3>用字分析</h3><div class="char-row">'+ch+'</div></div>':"")
+    +(c?'<div class="detail-section"><h3>八字</h3><p>'+esc(c.lunar.label)+' · '+Object.values(c.pillars).join(" ")+'</p><p>'+Object.entries(c.elements).map(([k,v])=>k+v).join("、")+' · '+esc(c.strengthHint)+'</p></div>':"")
+    +(item.wuge?'<div class="detail-section"><h3>五格</h3><p>'+esc(item.wuge.sancai)+' · 天'+item.wuge.tian.value+' 人'+item.wuge.ren.value+' 地'+item.wuge.di.value+' 外'+item.wuge.wai.value+' 总'+item.wuge.total.value+'</p><p style="font-size:13px;color:var(--muted)">'+esc(item.wuge.hint)+'</p></div>':"")
+    +'<div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap">'
+      +'<button class="detail-fav'+(fav?" faved":"")+'" data-fav-key="'+esc(k)+'">'+(fav?"★ 已收藏":"☆ 收藏")+'</button>'
+      +(item.chars||[]).map(c=>'<button class="detail-fav" style="border-color:var(--muted);color:var(--muted)" data-exclude="'+esc(c.char)+'">排除「'+esc(c.char)+'」</button>').join("")
+    +'</div>';
+  dl.classList.add("open");document.body.style.overflow="hidden"
+}
+
+nl.addEventListener("click",e=>{
+  const fb=e.target.closest("[data-fav]");if(fb){e.stopPropagation();toggleFav(fb.dataset.fav);return}
+  const cd=e.target.closest("[data-index]");if(cd)showDetail(Number(cd.dataset.index))
+});
+
+dl.addEventListener("click",e=>{
+  if(e.target.closest("[data-close]")){dl.classList.remove("open");document.body.style.overflow=""}
+});
+
+dp.addEventListener("click",e=>{
+  const fb=e.target.closest("[data-fav-key]");
+  if(fb){toggleFav(fb.dataset.favKey);showDetail(lastItems.indexOf(lastItems.find(i=>i.full===fb.dataset.favKey)));return}
+  const eb=e.target.closest("[data-exclude]");
+  if(eb){const ch=eb.dataset.exclude;if(!excludedChars.includes(ch)){excludedChars.push(ch);localStorage.setItem("babyname_excluded",JSON.stringify(excludedChars));dl.classList.remove("open");document.body.style.overflow="";runGenerate()}}
+});
+
+$("btnGenerate").addEventListener("click",()=>runGenerate());
+$("btnShuffle").addEventListener("click",()=>runGenerate());
+$("surnameInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnStep1Next").click()});
+</script>
+</body>
 </html>
